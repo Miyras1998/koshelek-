@@ -15,9 +15,30 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+      - name: pubspec жазыў
+        run: |
+          cat > pubspec.yaml <<'PUB'
+          name: bir_million_hamiyan
+          description: Bir million hamiyan
+          publish_to: none
+          version: 1.0.0+1
+          environment:
+            sdk: ">=3.3.0 <4.0.0"
+          dependencies:
+            flutter:
+              sdk: flutter
+            flutter_riverpod: ^2.5.1
+            sqflite: ^2.3.3
+            path: ^1.9.0
+            shared_preferences: ^2.2.3
+          flutter:
+            uses-material-design: true
+          PUB
       - run: flutter create --platforms=android --org uz.hamiyan --project-name bir_million_hamiyan .
+      - run: mkdir -p lib && cp app_main.dart lib/main.dart
       - run: sed -i 's/android:label="[^"]*"/android:label="Бир миллион ҳәмиян"/' android/app/src/main/AndroidManifest.xml
       - run: flutter pub get
+      - run: flutter analyze lib || true
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
